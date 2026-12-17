@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>Bolt by Bolt — V8 Workshop</title>
+<style>
+:root{--bg:#0b1016;--panel:#141d27;--panel2:#1b2936;--line:#2a3a49;--text:#f3f7fb;--muted:#91a3b3;--blue:#53adff;--green:#64d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0,#17283a 0,#0b1016 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;background:#0b1016ed;backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--blue)}.sub{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+main{max-width:1100px;margin:auto;padding:24px 18px 100px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:800}.heading{font-size:clamp(26px,5vw,38px);font-weight:850;letter-spacing:-1px;margin:7px 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:16px}.panel{background:linear-gradient(145deg,#17222e,#111922);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 18px 45px #0003}
+.viewer{height:390px;position:relative;overflow:hidden;padding:0;background:radial-gradient(ellipse at center,#26394a,#101820 70%)}canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.viewer-label{position:absolute;left:15px;bottom:12px;color:#b9cad8;font-size:10px;letter-spacing:1.2px;pointer-events:none}
+.viewer-help{position:absolute;right:14px;top:13px;background:#0b1016b8;border:1px solid #41576b;border-radius:30px;padding:7px 10px;font-size:10px;color:#c4d7e8}
+.section-title{font-size:17px;font-weight:800;margin:0 0 13px}.muted{color:var(--muted);line-height:1.5;font-size:13px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.progress-track{height:7px;border-radius:9px;background:#2b3946;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#268cff,#65c3ff);transition:width .25s}
+.part-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.part{background:#111a23;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;color:var(--text);cursor:pointer;min-height:82px}.part.active{border-color:var(--blue);background:#14283a}.part .num{font-size:9px;color:var(--blue);font-weight:900;letter-spacing:1px}.part strong{display:block;font-size:13px;margin:7px 0 4px}.part small{font-size:9px;color:var(--muted);letter-spacing:.7px}
+button{font:inherit}.action{width:100%;border:0;border-radius:12px;background:var(--blue);color:#07121c;font-weight:900;letter-spacing:.7px;padding:14px;margin-top:14px;cursor:pointer}.action.secondary{background:#263849;color:#d9e9f6;border:1px solid #40576a}
+.bottom{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0c1219ed;border-top:1px solid var(--line);backdrop-filter:blur(14px);z-index:6}
+.nav{border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:12px;cursor:pointer;font-size:12px}.nav.active{background:#17314a;color:var(--blue)}
+.view{display:none}.view.active{display:block}.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.catalog .panel{padding:14px}.tag{font-size:9px;color:var(--blue);letter-spacing:1px;font-weight:800}
+.notice{font-size:10px;color:#91a3b3;line-height:1.5;margin-top:12px}
+@media(max-width:760px){main{padding:20px 13px 100px}.grid{grid-template-columns:1fr}.viewer{height:330px}.part-list{grid-template-columns:1fr 1fr}.nav{padding:9px 12px;font-size:11px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header><div><div class="brand">BOLT <span>BY BOLT</span></div><div class="sub">ENGINEERING YOUR BUILD</div></div><div class="tag">V8 · PROJECT 001</div></header>
+<main>
+<section id="workshop" class="view active">
+  <div class="eyebrow">ACTIVE BUILD · PROJECT 001</div><h1 class="heading">V8 Workshop</h1>
+  <div class="grid">
+    <div>
+      <div class="panel viewer"><div id="engine-view" style="width:100%;height:100%"></div><div class="viewer-help">DRAG TO ROTATE · PINCH/SCROLL TO ZOOM</div><div class="viewer-label">PROCEDURAL V8 CONCEPT MODEL · NOT TO SCALE</div></div>
+      <div class="panel" style="margin-top:14px">
+        <div class="progress-head"><div class="section-title" style="margin:0">Build progress</div><strong id="progress-label" style="color:var(--blue)">0%</strong></div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <p id="progress-copy" class="muted" style="font-size:11px;margin-bottom:0">0 of 8 assemblies marked installed</p>
+      </div>
+    </div>
+    <aside>
+      <div class="panel">
+        <div class="section-title">Assembly components</div><div id="parts" class="part-list"></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="eyebrow">SELECTED COMPONENT</div><h2 id="part-title" style="font-size:21px;margin:7px 0">Engine block</h2>
+        <p id="part-description" class="muted">Main structural housing for the cylinder bores and rotating assembly.</p>
+        <div style="border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;font-size:11px"><span class="muted">Assembly stage</span><strong id="part-stage">Short block</strong></div>
+        <button id="install" class="action">MARK AS INSTALLED</button>
+        <p class="notice">Demo progress only. This model is a visual prototype, not a dimensionally accurate engine or service manual. Always use verified manufacturer specifications for real work.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+<section id="home" class="view">
+  <div class="eyebrow">YOUR DIGITAL GARAGE</div><h1 class="heading">Build something powerful.</h1>
+  <div class="panel"><div class="tag">FEATURED PROJECT</div><h2 style="font-size:30px;margin:8px 0">The V8 Build</h2><p class="muted">Explore a multi-part engine build, from the engine block to final assembly checks.</p><button class="action" onclick="showView('workshop')">OPEN WORKSHOP →</button></div>
+  <div class="panel" style="margin-top:14px"><div class="section-title">Your garage</div><p class="muted">01 active build · 08 core assemblies · progress saved in this browser session.</p></div>
+</section>
+<section id="parts-view" class="view">
+  <div class="eyebrow">COMPONENT LIBRARY</div><h1 class="heading">Parts catalog</h1><div id="catalog" class="catalog"></div>
+</section>
+<section id="learn" class="view">
+  <div class="eyebrow">LEARN THE BUILD</div><h1 class="heading">Workshop guide</h1>
+  <div class="panel"><h2>How this prototype works</h2><p class="muted">Choose a component, inspect its description, and mark it installed to test the progress system. The next development step is replacing the placeholder geometry with a properly licensed, detailed V8 model split into selectable meshes.</p></div>
+</section>
+</main>
+<nav class="bottom">
+  <button class="nav" data-view="home">⌂ Home</button><button class="nav active" data-view="workshop">⚙ Build</button><button class="nav" data-view="parts-view">▦ Parts</button><button class="nav" data-view="learn">▤ Learn</button>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const parts=[
+{id:'block',n:'01',name:'Engine block',stage:'Short block',desc:'Main structural housing for the cylinder bores and rotating assembly.'},
+{id:'crank',n:'02',name:'Crankshaft',stage:'Rotating assembly',desc:'Converts reciprocating piston motion into rotational output.'},
+{id:'pistons',n:'03',name:'Pistons',stage:'Rotating assembly',desc:'Move inside the cylinder bores and transfer combustion force to the rods.'},
+{id:'rods',n:'04',name:'Connecting rods',stage:'Rotating assembly',desc:'Connect each piston to a crankshaft journal.'},
+{id:'heads',n:'05',name:'Cylinder heads',stage:'Top end',desc:'House the combustion chambers and valve gear.'},
+{id:'cams',n:'06',name:'Camshafts',stage:'Top end',desc:'Control valve opening and closing events.'},
+{id:'valves',n:'07',name:'Valvetrain',stage:'Top end',desc:'Includes valves, springs, retainers and related components.'},
+{id:'oil',n:'08',name:'Oil pump',stage:'Lubrication',desc:'Circulates oil through the engine lubrication system.'}
+];
+let selected='block';const installed=new Set();
+const partsEl=document.querySelector('#parts');
+function drawParts(){partsEl.innerHTML=parts.map(p=>`<button class="part ${p.id===selected?'active':''}" data-part="${p.id}"><span class="num">${p.n}</span><strong>${p.name}</strong><small>${installed.has(p.id)?'✓ INSTALLED':p.id===selected?'SELECTED':'NOT INSTALLED'}</small></button>`).join('');partsEl.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));}
+function selectPart(id){selected=id;const p=parts.find(x=>x.id===id);document.querySelector('#part-title').textContent=p.name;document.querySelector('#part-description').textContent=p.desc;document.querySelector('#part-stage').textContent=p.stage;document.querySelector('#install').textContent=installed.has(id)?'MARK AS NOT INSTALLED':'MARK AS INSTALLED';drawParts();highlightPart(id);}
+function updateProgress(){const pct=Math.round(installed.size/parts.length*100);document.querySelector('#progress-label').textContent=pct+'%';document.querySelector('#progress-fill').style.width=pct+'%';document.querySelector('#progress-copy').textContent=`${installed.size} of ${parts.length} assemblies marked installed`;}
+document.querySelector('#install').addEventListener('click',()=>{installed.has(selected)?installed.delete(selected):installed.add(selected);selectPart(selected);updateProgress();});
+document.querySelector('#catalog').innerHTML=parts.map(p=>`<div class="panel"><div class="tag">PART ${p.n}</div><h3>${p.name}</h3><p class="muted">${p.desc}</p></div>`).join('');
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===id));}
+window.showView=showView;document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+const host=document.querySelector('#engine-view');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#111923');
+const camera=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,100);camera.position.set(6.8,5.2,8.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.4,0);controls.minDistance=5;controls.maxDistance=17;
+scene.add(new THREE.HemisphereLight(0xb9d8ff,0x1b222a,2));
+const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(5,8,6);scene.add(key);
+const rim=new THREE.PointLight(0x318dff,32,22);rim.position.set(-5,3,-4);scene.add(rim);
+const engine=new THREE.Group();scene.add(engine);
+const mats={metal:new THREE.MeshStandardMaterial({color:'#75828d',metalness:.9,roughness:.25}),dark:new THREE.MeshStandardMaterial({color:'#252e37',metalness:.82,roughness:.34}),bright:new THREE.MeshStandardMaterial({color:'#bdc8d0',metalness:.94,roughness:.18}),blue:new THREE.MeshStandardMaterial({color:'#268fff',metalness:.65,roughness:.27}),rubber:new THREE.MeshStandardMaterial({color:'#101418',metalness:.15,roughness:.8})};
+const objects={};
+function box(w,h,d,x,y,z,mat,id){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.userData.part=id;engine.add(m);(objects[id]??=[]).push(m);return m;}
+function cyl(rt,rb,h,x,y,z,mat,id,seg=28){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.userData.part=id;engine.add(m);(objects[id]??=[]).push(m);return m;}
+box(3.7,1.45,2.05,0,0,0,mats.dark,'block');box(3.35,.22,1.85,0,.82,0,mats.metal,'block');box(3,.18,1.75,0,-.82,0,mats.dark,'block');
+for(let bank=0;bank<2;bank++){const z=bank===0?-.66:.66,tilt=bank===0?-.34:.34;for(let i=0;i<4;i++){const x=(i-1.5)*.78;let s=cyl(.32,.32,1.35,x,1.03,z,mats.bright,'block',32);s.rotation.z=tilt;let b=cyl(.245,.245,1.38,x,1.03,z,mats.dark,'block',32);b.rotation.z=tilt;let p=cyl(.22,.22,.19,x,.63,z,mats.metal,'pistons',32);p.rotation.z=tilt;let r=cyl(.035,.035,.48,x,.29,z,mats.bright,'rods',12);r.rotation.z=tilt;}let h=box(3.55,.34,.56,0,1.78,z*1.13,mats.metal,'heads');h.rotation.z=tilt*.45;box(3.25,.12,.45,0,2.02,z*1.13,mats.dark,'heads');}
+cyl(.16,.16,3.35,0,-.1,0,mats.bright,'crank').rotation.z=Math.PI/2;
+for(let i=0;i<4;i++){const x=(i-1.5)*.78;cyl(.24,.24,.28,x,-.1,0,mats.blue,'crank').rotation.z=Math.PI/2;}
+cyl(.58,.58,.22,2.05,-.05,0,mats.rubber,'oil',40).rotation.z=Math.PI/2;cyl(.28,.28,.26,2.2,-.05,0,mats.bright,'oil',32).rotation.z=Math.PI/2;
+box(.28,.9,1.5,-2.02,.12,0,mats.dark,'oil');box(.18,.65,1.25,-2.2,.1,0,mats.blue,'oil');
+for(let i=0;i<8;i++){const x=(i-3.5)*.43;for(const z of [-.98,.98])cyl(.075,.075,.055,x,.96,z,mats.bright,'block',12);}
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,64),new THREE.MeshBasicMaterial({color:'#111923'}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.05;scene.add(floor);
+function highlightPart(id){for(const [key,list] of Object.entries(objects))for(const obj of list){obj.material.emissive=new THREE.Color(key===id?'#123e62':'#000000');obj.material.emissiveIntensity=key===id?.55:0;}}
+highlightPart('block');
+const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});resize.observe(host);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
+drawParts();updateProgress();
+</script>
+</body>
+</html>
